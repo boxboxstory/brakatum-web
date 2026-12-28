@@ -51,7 +51,7 @@ a{color:inherit}
 .historia strong{font-size:26px;line-height:1.1}.historia em{font-style:normal;color:var(--r)}.historia p{grid-column:1/-1;font-size:19px;max-width:36em}
 /* gratis */
 .gratis{background:var(--sol);color:var(--tinta);display:grid;gap:24px 72px;align-items:center}
-.gratis img{width:min(44vw,150px);transform:rotate(-6deg)}
+.gratis img{width:min(64vw,250px);height:auto}
 .gratis p{font-size:19px;max-width:34em;margin-top:18px}
 /* pie */
 .pie{background:var(--tinta);display:grid;gap:26px;padding-block:52px}
@@ -67,7 +67,7 @@ a{color:inherit}
 .texto .fecha{margin:10px 0 18px;color:#5D4F86}
 .texto footer{color:#fff}
 @media(hover:hover){.carta:hover{transform:translateY(-5px)}.carta[aria-pressed=true]:hover{transform:translateY(-8px)}}
-@media(min-width:700px){.flechas{display:flex}.gratis{grid-template-columns:auto 1fr}.gratis img{width:clamp(170px,22vw,280px)}.pie{grid-template-columns:auto 1fr auto;align-items:center;column-gap:56px}.pie small{grid-column:1/-1}}
+@media(min-width:700px){.flechas{display:flex}.gratis{grid-template-columns:auto 1fr}.gratis img{width:clamp(220px,27vw,340px)}.pie{grid-template-columns:auto 1fr auto;align-items:center;column-gap:56px}.pie small{grid-column:1/-1}}
 @media(min-aspect-ratio:3/5){.portada img{object-position:50% 58%}}
 @media(min-aspect-ratio:1/1){.portada{height:clamp(480px,100svh,1080px)}.portada picture img{object-position:50% 100%}.lema{top:clamp(56px,8svh,100px);gap:12px}.lema .logo{width:clamp(420px,78svh,860px)}.grito{font-size:clamp(22px,3.6svh,38px)}.pronto{font-size:clamp(18px,2.7svh,26px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
