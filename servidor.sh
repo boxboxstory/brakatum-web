@@ -3,16 +3,18 @@
 #   curl -fsSL https://brakatum.com/servidor.sh -o /tmp/brk.sh && bash /tmp/brk.sh
 # Se puede repetir sin miedo: lo que ya está hecho se salta. No toca nada de los otros juegos: carpeta, usuario, servicio, puerto y página propios.
 set -euo pipefail
-DOM=api.brakatum.com; PUERTO=3080; BASE=/opt/brakatum; REPO=$BASE/repo; DATOS=/var/lib/brakatum; LLAVE=/root/.ssh/brakatum_deploy
+DOM=api.brakatum.com; BASE=/opt/brakatum; REPO=$BASE/repo; DATOS=/var/lib/brakatum; LLAVE=/root/.ssh/brakatum_deploy
 bien() { printf '\033[1;32m✓\033[0m %s\n' "$*"; }; mal() { printf '\033[1;31m✗ %s\033[0m\n' "$*"; exit 1; }; paso() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 [ "$(id -u)" = 0 ] || mal "Hay que ejecutarlo como administrador (root)."
 
 paso "1 de 6 · Mirar el servidor"
 NODE=$(command -v node || true); [ -n "$NODE" ] || mal "Aquí no está Node. Avísame y lo miramos."; "$NODE" -e "require('node:sqlite')" 2>/dev/null || mal "Este Node es antiguo ($($NODE --version)): hace falta el 22.13 o más nuevo."
 for p in git nginx curl ssh-keygen; do command -v $p >/dev/null || mal "Falta $p."; done
-OCUPA=$(ss -ltnpH "sport = :$PUERTO" 2>/dev/null || true); if [ -n "$OCUPA" ] && ! systemctl is-active -q brakatum-api; then mal "El puerto $PUERTO ya lo usa otro programa: $OCUPA"; fi
+# el puerto: el que ya tenga nuestro servicio o, la primera vez, uno que nadie esté usando ni tenga apuntado (30 de diciembre: el 3080 era de otro juego)
+PUERTO=$(sed -n 's/^Environment=PUERTO=\([0-9]*\).*/\1/p' /etc/systemd/system/brakatum-api.service 2>/dev/null || true)
+if [ -z "$PUERTO" ]; then for q in $(seq 3190 3260); do [ -z "$(ss -ltnH "sport = :$q" 2>/dev/null)" ] || continue; ! grep -rqsw -- "$q" /etc/nginx /etc/systemd/system || continue; PUERTO=$q; break; done; fi; [ -n "$PUERTO" ] || mal "No encuentro ningún puerto libre."; bien "Puerto libre: $PUERTO"
 echo "Node $($NODE --version) · memoria libre $(free -m | awk '/^Mem/{print $7}') MB de $(free -m | awk '/^Mem/{print $2}') · disco libre $(df -h / | awk 'NR==2{print $4}')"; [ "$(free -m | awk '/^Mem/{print $7}')" -ge 250 ] || mal "Queda poca memoria libre: mejor lo miramos antes."
-IP=$(getent ahostsv4 $DOM | awk 'NR==1{print $1}'); MIA=$(curl -4 -fsS --max-time 8 https://api.ipify.org || true); [ -n "$IP" ] || mal "$DOM todavía no apunta a ningún sitio. Dímelo y lo pongo."; [ -z "$MIA" ] || [ "$IP" = "$MIA" ] || mal "$DOM apunta a $IP y este servidor es $MIA."; bien "$DOM apunta aquí"
+IP=$(getent ahostsv4 $DOM | awk 'NR==1{print $1}' || true); MIA=$(curl -4 -fsS --max-time 8 https://api.ipify.org || true); [ -n "$IP" ] || mal "$DOM todavía no apunta a ningún sitio. Dímelo y lo pongo."; [ -z "$MIA" ] || [ "$IP" = "$MIA" ] || mal "$DOM apunta a $IP y este servidor es $MIA."; bien "$DOM apunta aquí"
 
 paso "2 de 6 · Permiso para leer el código"
 mkdir -p /root/.ssh; chmod 700 /root/.ssh; [ -f $LLAVE ] || ssh-keygen -q -t ed25519 -N '' -C brakatum-servidor -f $LLAVE
